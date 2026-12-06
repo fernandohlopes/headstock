@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#0d0d0f"/>
+  <!-- braço -->
+  <rect x="226" y="330" width="60" height="150" rx="6" fill="#7a4a1c"/>
+  <rect x="222" y="322" width="68" height="14" rx="3" fill="#e8e2d6"/>
+  <!-- headstock -->
+  <path d="M216 326 L180 120 Q176 70 226 58 L286 58 Q336 70 332 120 L296 326 Z" fill="#f5a524"/>
+  <path d="M226 300 L200 128 Q198 92 232 84 L280 84 Q314 92 312 128 L286 300 Z" fill="#d9861a"/>
+  <!-- cordas -->
+  <g stroke="#e8e2d6" stroke-width="3">
+    <line x1="238" y1="480" x2="226" y2="122"/>
+    <line x1="250" y1="480" x2="246" y2="186"/>
+    <line x1="262" y1="480" x2="266" y2="186"/>
+    <line x1="274" y1="480" x2="286" y2="122"/>
+  </g>
+  <!-- tarraxas -->
+  <g fill="#e8e2d6">
+    <rect x="132" y="110" width="44" height="22" rx="11"/>
+    <rect x="140" y="176" width="44" height="22" rx="11"/>
+    <rect x="148" y="242" width="44" height="22" rx="11"/>
+    <rect x="336" y="110" width="44" height="22" rx="11"/>
+    <rect x="328" y="176" width="44" height="22" rx="11"/>
+    <rect x="320" y="242" width="44" height="22" rx="11"/>
+  </g>
+  <g fill="#0d0d0f">
+    <circle cx="214" cy="121" r="9"/><circle cx="220" cy="187" r="9"/><circle cx="226" cy="253" r="9"/>
+    <circle cx="298" cy="121" r="9"/><circle cx="292" cy="187" r="9"/><circle cx="286" cy="253" r="9"/>
+  </g>
+</svg>
