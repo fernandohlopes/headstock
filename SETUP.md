@@ -40,12 +40,26 @@ Você vai precisar de: uma conta Google (a que guarda o repertório) e uma conta
    **Não** clique em "Publicar app".
 6. Em **Usuários de teste**, clique em **Adicionar usuários** e coloque o **e-mail Google de cada músico**
    (e o seu também). Salve. Dá para adicionar até 100 pessoas.
-7. Vá em **Acesso a dados** (ou "Escopos") › **Adicionar ou remover escopos** e marque:
+7. **(Opcional — pode pular)** Em **Acesso a dados** (ou "Escopos") › **Adicionar ou remover escopos**,
+   cadastre as permissões que o app usa. No modo de teste isso **não é obrigatório**: o app pede as
+   permissões na hora do login e o Google mostra a tela de autorização normalmente. Só seria exigido
+   para publicar o app e passar pela verificação do Google.
+
+   Se quiser cadastrar mesmo assim:
    - `.../auth/drive.file` — permite ao app criar e atualizar **só os arquivos que ele mesmo criou**
    - `.../auth/drive.readonly` — permite ao app **ler** o arquivo do repertório compartilhado com cada músico
 
-   Se não aparecerem na lista, cole os endereços completos no campo "Adicionar escopos manualmente":
-   `https://www.googleapis.com/auth/drive.file` e `https://www.googleapis.com/auth/drive.readonly`.
+   Se não aparecerem na lista:
+   - confira se a **Google Drive API** está ativada (passo 2) **no projeto Headstock** (seletor no topo);
+   - use o campo **Filtrar** do painel e digite `drive`;
+   - ou, no fim do painel, em **"Adicionar escopos manualmente"**, cole as duas linhas abaixo e clique em
+     **Adicionar à tabela**:
+
+     ```text
+     https://www.googleapis.com/auth/drive.file
+     https://www.googleapis.com/auth/drive.readonly
+     ```
+
    Clique em **Atualizar** e depois em **Salvar**.
 
 **Sobre o modo de teste:**
