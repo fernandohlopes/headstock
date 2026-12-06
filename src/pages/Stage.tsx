@@ -12,6 +12,7 @@ import {
   useWakeLock,
 } from '../components/PlayTools';
 import { useLibrary } from '../store/library';
+import { ChordDiagramModal } from '../components/ChordDiagram';
 import { navigate } from '../lib/router';
 import { flattenSetlist, itemTitle } from '../lib/library';
 
@@ -28,6 +29,7 @@ export function StagePage({ setlistId, index }: { setlistId: string; index: numb
   const bodyRef = useRef<HTMLElement>(null);
   const [tools, setTools] = useState(false);
   const [metro, setMetro] = useState(false);
+  const [chord, setChord] = useState<string | null>(null);
   const [wakeNoticeClosed, setWakeNoticeClosed] = useState(false);
   const [isFull, setIsFull] = useState(!!document.fullscreenElement);
   const wake = useWakeLock(true);
@@ -163,7 +165,7 @@ export function StagePage({ setlistId, index }: { setlistId: string; index: numb
       )}
 
       <main ref={bodyRef} className="stage-body" onClick={scroll.tapToggle} {...swipe}>
-        <ItemSheet item={cur.item} songsById={lib.songsById} showChords={showChords} controls={tools} />
+        <ItemSheet item={cur.item} songsById={lib.songsById} showChords={showChords} controls={tools} onChordClick={setChord} />
         {next && (
           <div className="stage-end">
             <span className="faint">A seguir:</span> {itemTitle(next.item, lib.songsById)}
@@ -189,6 +191,7 @@ export function StagePage({ setlistId, index }: { setlistId: string; index: numb
           <Icon name="next" />
         </button>
       </footer>
+      {chord && <ChordDiagramModal chord={chord} onClose={() => setChord(null)} />}
     </div>
   );
 }

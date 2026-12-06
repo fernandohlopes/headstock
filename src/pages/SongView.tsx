@@ -11,12 +11,14 @@ import {
   useAutoScroll,
 } from '../components/PlayTools';
 import { useLibrary } from '../store/library';
+import { ChordDiagramModal } from '../components/ChordDiagram';
 import { navigate } from '../lib/router';
 
 export function SongPage({ id }: { id: string }) {
   const lib = useLibrary();
   const song = lib.songsById.get(id);
   const [metro, setMetro] = useState(false);
+  const [chord, setChord] = useState<string | null>(null);
   const speed = song?.scrollSpeed ?? DEFAULT_SCROLL_SPEED;
   const scroll = useAutoScroll(null, speed);
 
@@ -40,7 +42,7 @@ export function SongPage({ id }: { id: string }) {
         <StatusBadge status={song.status} />
       </div>
       <div onClick={scroll.tapToggle}>
-        <SongSheet song={song} controls />
+        <SongSheet song={song} controls onChordClick={setChord} />
       </div>
 
       <nav className="playbar" aria-label="Ferramentas">
@@ -61,6 +63,7 @@ export function SongPage({ id }: { id: string }) {
           <Icon name="metronome" /> {song.bpm ?? '—'}
         </button>
       </nav>
+      {chord && <ChordDiagramModal chord={chord} onClose={() => setChord(null)} />}
     </div>
   );
 }
