@@ -4,10 +4,18 @@ import { ToastProvider, TopBar } from './components/ui';
 import { UpdatePrompt } from './components/UpdatePrompt';
 import { match, usePath } from './lib/router';
 import { HomePage } from './pages/Home';
+import { RepertoirePage } from './pages/Repertoire';
+import { SetlistsPage } from './pages/Setlists';
+import { SetlistPage } from './pages/SetlistView';
 
 type Route = [pattern: string, render: (p: Record<string, string>, path: string) => ReactNode];
 
-const routes: Route[] = [['/', () => <HomePage />]];
+const routes: Route[] = [
+  ['/', () => <HomePage />],
+  ['/repertorio', () => <RepertoirePage />],
+  ['/setlists', () => <SetlistsPage />],
+  ['/setlist/:id', (p) => <SetlistPage key={p.id} id={p.id} />],
+];
 
 function Router() {
   const path = usePath();

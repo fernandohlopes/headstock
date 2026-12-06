@@ -507,3 +507,141 @@ textarea.input {
   font-size: 1.4rem;
   letter-spacing: 0.02em;
 }
+
+/* ---------- Setlist ---------- */
+.set-block {
+  margin-top: 18px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--bg-elev) 60%, transparent);
+}
+.set-block.extras {
+  border-style: dashed;
+}
+.set-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.set-head h2 {
+  flex: 1;
+  font-size: 0.95rem;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+}
+.set-time {
+  font-variant-numeric: tabular-nums;
+  color: var(--text-dim);
+  font-size: 0.9rem;
+}
+.set-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 48px;
+  border-radius: 10px;
+}
+.set-items.over {
+  outline: 2px dashed var(--accent);
+  outline-offset: 2px;
+}
+.set-empty {
+  padding: 14px;
+  color: var(--text-faint);
+  font-size: 0.85rem;
+  text-align: center;
+}
+.set-item {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  min-height: 60px;
+}
+.set-item.overlay {
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+  border-color: var(--accent);
+  align-items: center;
+  padding-right: 12px;
+}
+.drag-handle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  flex: none;
+  background: transparent;
+  border: 0;
+  color: var(--text-faint);
+  cursor: grab;
+  touch-action: none;
+}
+.set-item-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: transparent;
+  border: 0;
+  padding: 8px 0;
+  text-align: left;
+  cursor: pointer;
+}
+.set-item-main .grow,
+.set-item .grow {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.set-num {
+  width: 28px;
+  flex: none;
+  text-align: right;
+  font-weight: 700;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.set-titles {
+  font-weight: 600;
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 6px;
+}
+.set-song {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.set-song .status-dot {
+  width: 10px;
+  height: 10px;
+}
+.set-item .meta {
+  font-size: 0.8rem;
+  color: var(--text-dim);
+}
+.format-tag {
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+.set-note {
+  font-size: 0.8rem;
+  color: var(--transition-text);
+  font-style: italic;
+}
+.add-btn {
+  margin-top: 6px;
+  color: var(--text-dim);
+}

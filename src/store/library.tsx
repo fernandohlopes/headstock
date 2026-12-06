@@ -104,7 +104,6 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
     () => ({
       async saveSong(song) {
         const s = { ...song, updatedAt: nowISO() };
-        await db.putSong(s);
         setSongs((all) => {
           const i = all.findIndex((x) => x.id === s.id);
           if (i < 0) return [...all, s];
@@ -112,6 +111,7 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
           copy[i] = s;
           return copy;
         });
+        await db.putSong(s);
         await markDirty();
       },
       async deleteSong(id) {
@@ -136,7 +136,6 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
       },
       async saveSetlist(sl) {
         const s = { ...sl, updatedAt: nowISO() };
-        await db.putSetlist(s);
         setSetlists((all) => {
           const i = all.findIndex((x) => x.id === s.id);
           if (i < 0) return [...all, s];
@@ -144,6 +143,7 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
           copy[i] = s;
           return copy;
         });
+        await db.putSetlist(s);
         await markDirty();
       },
       async createSetlist(name) {
