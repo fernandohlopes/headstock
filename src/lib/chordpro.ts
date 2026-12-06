@@ -5,7 +5,7 @@
  * {start_of_chorus}/{soc}, {start_of_verse}/{sov}, {start_of_bridge}/{sob},
  * {start_of_tab}/{sot} e os respectivos {end_of_...}. Linhas iniciadas por # são ignoradas.
  */
-import { chordsOnlyLine, isChordLine, mergeChordLine } from './convert';
+import { chordsOnlyLine, cleanPastedText, isChordLine, isTabLine, mergeChordLine } from './convert';
 import { isChordToken, parseChord } from './chords';
 
 export interface Segment {
@@ -86,7 +86,7 @@ export function parseChordPro(source: string): ParsedSong {
     sections.push(current);
   };
 
-  const rawLines = source.replace(/\r\n?/g, '\n').split('\n');
+  const rawLines = cleanPastedText(source).replace(/\r\n?/g, '\n').split('\n');
   const lines = fixPlainChordLines(rawLines);
   for (const raw of lines) {
     const line = raw.replace(/\s+$/, '');
@@ -167,10 +167,18 @@ export function fixPlainChordLines(lines: string[]): string[] {
       if (label[2].trim()) out.push(chordsOnlyLine(label[2]));
       continue;
     }
+    // tablatura colada como texto: agrupa num bloco de tab (fonte fixa)
+    if (isPlainText(line) && isTabLine(line)) {
+      out.push('{start_of_tab}');
+      while (i < lines.length && isPlainText(lines[i]) && isTabLine(lines[i])) out.push(lines[i++]);
+      out.push('{end_of_tab}');
+      i--;
+      continue;
+    }
     const expanded = line.replace(/\t/g, '    ');
     if (isPlainText(line) && isChordLine(expanded)) {
       const next = lines[i + 1];
-      if (next !== undefined && isPlainText(next) && !isChordLine(next)) {
+      if (next !== undefined && isPlainText(next) && !isChordLine(next) && !isTabLine(next)) {
         out.push(mergeChordLine(expanded, next));
         i++;
       } else {
@@ -185,7 +193,7 @@ export function fixPlainChordLines(lines: string[]): string[] {
 
 /** Tom provável pela primeira nota da cifra (quando a música não tem tom cadastrado). */
 export function guessKey(source: string): string | undefined {
-  const fixed = fixPlainChordLines(source.replace(/\r\n?/g, '\n').split('\n')).join('\n');
+  const fixed = fixPlainChordLines(cleanPastedText(source).replace(/\r\n?/g, '\n').split('\n')).join('\n');
   const re = /\[([^\]]+)\]/g;
   let m: RegExpExecArray | null;
   let p: ReturnType<typeof parseChord> = null;

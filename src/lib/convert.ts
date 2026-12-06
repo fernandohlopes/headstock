@@ -6,6 +6,15 @@
  */
 import { isChordToken } from './chords';
 
+/**
+ * Remove caracteres invisíveis que os sites colocam no texto copiado
+ * (o Cifra Club põe um "espaço de largura zero" no início de cada linha)
+ * e troca o espaço inquebrável por espaço comum.
+ */
+export function cleanPastedText(text: string): string {
+  return text.replace(/[​-‍⁠﻿­]/g, '').replace(/[   ]/g, ' ');
+}
+
 type Kind = 'empty' | 'chords' | 'lyrics' | 'label' | 'tab' | 'key' | 'capo' | 'skip' | 'directive';
 
 interface Classified {
@@ -30,6 +39,11 @@ const SHAPE_KEY_RE = /forma\s+dos\s+acordes\s+no\s+tom\s+de\s+([A-G][#b]?m?)(?![
 const CAPO_RE = /^\s*capo(?:traste)?\s*(?:na|no|:)?\s*(\d{1,2})/i;
 // "Parte 1 de 3" (paginação do site)
 const PART_RE = /^\s*parte\s+\d+\s+de\s+\d+\s*$/i;
+
+/** Linha de tablatura: "E|---3---" */
+export function isTabLine(line: string): boolean {
+  return TAB_RE.test(line);
+}
 
 export function isChordLine(line: string): boolean {
   const tokens = line.trim().split(/\s+/).filter(Boolean);
@@ -92,6 +106,7 @@ export function chordsOnlyLine(line: string): string {
 
 /** Detecta se o texto colado está no formato "acordes em cima da letra". */
 export function looksLikeChordsOverLyrics(text: string): boolean {
+  text = cleanPastedText(text);
   if (/\[[A-G][^\]]*\]\S/.test(text)) return false; // já parece ChordPro
   const lines = text.replace(/\r\n?/g, '\n').split('\n').map(classify);
   let chordLines = 0;
@@ -106,6 +121,7 @@ export interface ConvertResult {
 }
 
 export function convertChordsOverLyrics(text: string): ConvertResult {
+  text = cleanPastedText(text);
   const lines = text.replace(/\r\n?/g, '\n').split('\n').map(classify);
   const out: string[] = [];
   let key: string | undefined;

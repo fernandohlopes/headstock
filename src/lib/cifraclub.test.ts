@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { fixPlainChordLines, guessKey, parseChordPro } from './chordpro';
-import { convertChordsOverLyrics } from './convert';
+import { convertChordsOverLyrics, looksLikeChordsOverLyrics } from './convert';
 import { simplifyChord, simplifyChordText, transposeChordText } from './chords';
 
 describe('acordes salvos como texto', () => {
@@ -57,5 +57,51 @@ describe('tom provável e simplificar', () => {
     expect(transposeChordText('C7M', 2, 'sharp')).toBe('D7M');
     expect(transposeChordText('Bm7(b5)', 2, 'sharp')).toBe('C#m7(b5)');
     expect(transposeChordText('D7/F#', 2, 'sharp')).toBe('E7/G#');
+  });
+});
+
+describe('texto copiado do Cifra Club (caracteres invisíveis)', () => {
+  const ZW = '​';
+  const copied = [
+    ZW + '[Intro] C7M  Am7  Bm7  Em',
+    ZW + '        C  Am7',
+    '',
+    '[Primeira Parte]',
+    '',
+    ZW + 'Em          C',
+    ZW + 'Uma linha de teste',
+  ].join('\n');
+
+  it('é reconhecido e convertido', () => {
+    expect(looksLikeChordsOverLyrics(copied)).toBe(true);
+    const r = convertChordsOverLyrics(copied);
+    expect(r.chordpro).toContain('[C7M] [Am7] [Bm7] [Em]');
+    expect(r.chordpro).toContain('[Em]Uma linha de[C] teste');
+    expect(r.chordpro).not.toContain(ZW);
+  });
+
+  it('cifra já salva como texto passa a ter acordes (transpõem)', () => {
+    const p = parseChordPro(copied);
+    const chords = p.sections.flatMap((s) =>
+      s.lines.flatMap((l) => (l.kind === 'lyrics' ? l.segments.map((g) => g.chord).filter(Boolean) : [])),
+    );
+    expect(chords).toEqual(['C7M', 'Am7', 'Bm7', 'Em', 'C', 'Am7', 'Em', 'C']);
+  });
+
+  it('tablatura salva como texto vira bloco de tab, e o acorde de cima não gruda nela', () => {
+    expect(fixPlainChordLines(['   C7M', 'E|---12---| ', 'B|-12-----| ', '', 'G   D', 'Letra'])).toEqual([
+      '[C7M]',
+      '{start_of_tab}',
+      'E|---12---| ',
+      'B|-12-----| ',
+      '{end_of_tab}',
+      '',
+      '[G]Letr[D]a',
+    ]);
+  });
+
+  it('espaço inquebrável também funciona', () => {
+    expect(fixPlainChordLines(['G   D'.replace(/ /g, ' ')])).toEqual(['[G] [D]']);
+    expect(parseChordPro('G  D\nLetra').sections[0].lines[0].kind).toBe('lyrics');
   });
 });
