@@ -1461,3 +1461,33 @@ html[data-theme='light'] .home-eyebrow,
 html[data-theme='light'] .tab-item.on { color: var(--accent-text); }
 html[data-theme='light'] .modal-backdrop { background: rgba(0, 0, 0, 0.45); }
 .quick-cifra ~ div .cp-missing { display: none; }
+
+/* ---------- Seletor de tom / opções / desenhos ---------- */
+.key-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.key-btn { justify-content: center; font-size: 1.15rem; font-weight: 700; min-height: 56px; }
+.key-btn.on { background: var(--accent); color: var(--accent-contrast); border-color: var(--accent); }
+.sheet-options { display: inline-flex; gap: 6px; }
+.sheet-options .chip { min-height: 36px; }
+.chord-strip {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 4px 2px 12px;
+  margin-bottom: 8px;
+  scrollbar-width: thin;
+}
+.chord-card {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 4px 2px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  cursor: pointer;
+}
+.chord-card b { color: var(--chord); font-size: 0.95rem; }
+.chord-card svg { display: block; }

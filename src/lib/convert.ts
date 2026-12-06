@@ -6,7 +6,7 @@
  */
 import { isChordToken } from './chords';
 
-type Kind = 'empty' | 'chords' | 'lyrics' | 'label' | 'tab' | 'key' | 'directive';
+type Kind = 'empty' | 'chords' | 'lyrics' | 'label' | 'tab' | 'key' | 'capo' | 'skip' | 'directive';
 
 interface Classified {
   kind: Kind;
@@ -14,6 +14,7 @@ interface Classified {
   label?: string; // para 'label'
   rest?: string; // texto após o rótulo, ex: "[Intro] G D"
   key?: string;
+  capo?: number;
 }
 
 // tokens que podem aparecer numa linha de acordes sem serem acordes
@@ -22,9 +23,15 @@ const REPEAT_RE = /^(x\d+|\(x\d+\)|\d+x|\(\d+x\))$/i;
 const TAB_RE = /^\s*[A-Ga-g][#b]?\s*\|.*[-–]/;
 const LABEL_RE = /^\s*\[([^\]]+)\]\s*(.*)$/;
 const CHORUS_LABEL_RE = /^(refr(a|ã)o|chorus|coro)(\s|$|\d|:)/i;
-const KEY_RE = /^\s*tom\s*:\s*([A-G][#b]?m?)\s*$/i;
+// "Tom: G", "Tom: E (forma dos acordes no tom de D)"
+const KEY_RE = /^\s*tom\s*:\s*([A-G][#b]?m?)(?![#\w])(.*)$/i;
+const SHAPE_KEY_RE = /forma\s+dos\s+acordes\s+no\s+tom\s+de\s+([A-G][#b]?m?)(?![#\w])/i;
+// "Capotraste na 2ª casa", "Capo: 3"
+const CAPO_RE = /^\s*capo(?:traste)?\s*(?:na|no|:)?\s*(\d{1,2})/i;
+// "Parte 1 de 3" (paginação do site)
+const PART_RE = /^\s*parte\s+\d+\s+de\s+\d+\s*$/i;
 
-function isChordLine(line: string): boolean {
+export function isChordLine(line: string): boolean {
   const tokens = line.trim().split(/\s+/).filter(Boolean);
   if (!tokens.length) return false;
   let chords = 0;
@@ -40,7 +47,14 @@ function classify(raw: string): Classified {
   if (!text.trim()) return { kind: 'empty', text: '' };
   if (/^\s*\{.*\}\s*$/.test(text)) return { kind: 'directive', text: text.trim() };
   const key = text.match(KEY_RE);
-  if (key) return { kind: 'key', text, key: key[1] };
+  if (key) {
+    const shape = key[2].match(SHAPE_KEY_RE);
+    // com capotraste, os acordes estão escritos no tom da "forma"
+    return { kind: 'key', text, key: shape ? shape[1] : key[1] };
+  }
+  const capo = text.match(CAPO_RE);
+  if (capo) return { kind: 'capo', text, capo: Number(capo[1]) };
+  if (PART_RE.test(text)) return { kind: 'skip', text };
   if (TAB_RE.test(text)) return { kind: 'tab', text };
   const label = text.match(LABEL_RE);
   if (label && !isChordToken(label[1])) return { kind: 'label', text, label: label[1].trim(), rest: label[2] };
@@ -88,12 +102,14 @@ export function looksLikeChordsOverLyrics(text: string): boolean {
 export interface ConvertResult {
   chordpro: string;
   key?: string; // tom detectado ("Tom: G")
+  capo?: number; // casa do capotraste, se informada
 }
 
 export function convertChordsOverLyrics(text: string): ConvertResult {
   const lines = text.replace(/\r\n?/g, '\n').split('\n').map(classify);
   const out: string[] = [];
   let key: string | undefined;
+  let capo: number | undefined;
   let inTab = false;
   let inChorus = false;
 
@@ -140,6 +156,11 @@ export function convertChordsOverLyrics(text: string): ConvertResult {
         key = l.key;
         out.push(`{key: ${l.key}}`);
         break;
+      case 'capo':
+        capo = l.capo;
+        break;
+      case 'skip':
+        break;
       case 'label': {
         closeChorus();
         if (CHORUS_LABEL_RE.test(l.label!.normalize("NFC"))) {
@@ -180,5 +201,5 @@ export function convertChordsOverLyrics(text: string): ConvertResult {
     cleaned.push(line);
   }
   while (cleaned.length && cleaned[cleaned.length - 1] === '') cleaned.pop();
-  return { chordpro: cleaned.join('\n'), key };
+  return { chordpro: cleaned.join('\n'), key, capo };
 }

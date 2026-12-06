@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import { Icon } from './Icon';
 import { useLibrary } from '../store/library';
-import { normalizeSemis } from '../lib/chords';
+import { isMinorKey, normalizeSemis, semitonesBetween } from '../lib/chords';
+import { Modal } from './ui';
 import type { AccidentalPref, Song } from '../types';
 
 /* =========================================================
@@ -10,16 +11,19 @@ import type { AccidentalPref, Song } from '../types';
 
 export function TransposeControls({ song, displayKey, extra }: { song: Song; displayKey?: string; extra: number }) {
   const { setTranspose } = useLibrary();
+  const [picker, setPicker] = useState(false);
   const n = normalizeSemis(extra);
   return (
+    <>
     <div className="transpose" role="group" aria-label="Transposição" onClick={(e) => e.stopPropagation()}>
       <button className="btn sm" onClick={() => setTranspose(song.id, normalizeSemis(extra - 1))} aria-label="Meio tom abaixo">
         −½
       </button>
       <button
         className="btn sm transpose-key"
-        onClick={() => n !== 0 && setTranspose(song.id, 0)}
-        title={n !== 0 ? 'Voltar ao tom da banda' : 'Tom atual'}
+        onClick={() => displayKey && setPicker(true)}
+        title="Escolher o tom"
+        aria-label={`Tom ${displayKey ?? 'não definido'}. Toque para escolher outro tom`}
       >
         {displayKey ?? '—'}
         {n !== 0 && <small>{n > 0 ? `+${n}` : n}</small>}
@@ -28,6 +32,67 @@ export function TransposeControls({ song, displayKey, extra }: { song: Song; dis
         +½
       </button>
     </div>
+    {picker && displayKey && (
+      <KeyPicker
+        current={displayKey}
+        changed={n !== 0}
+        onPick={(k) => {
+          setTranspose(song.id, normalizeSemis(extra + semitonesBetween(displayKey, k)));
+          setPicker(false);
+        }}
+        onReset={() => {
+          setTranspose(song.id, 0);
+          setPicker(false);
+        }}
+        onClose={() => setPicker(false)}
+      />
+    )}
+    </>
+  );
+}
+
+const KEY_ROOTS = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
+
+/** Grade com os 12 tons, como no seletor de tom dos sites de cifra. */
+function KeyPicker({
+  current,
+  changed,
+  onPick,
+  onReset,
+  onClose,
+}: {
+  current: string;
+  changed: boolean;
+  onPick: (key: string) => void;
+  onReset: () => void;
+  onClose: () => void;
+}) {
+  const minor = isMinorKey(current);
+  const keys = KEY_ROOTS.map((r) => r + (minor ? 'm' : ''));
+  return (
+    <Modal
+      title="Escolher tom"
+      onClose={onClose}
+      footer={
+        changed ? (
+          <button className="btn" onClick={onReset}>
+            Voltar ao tom da banda
+          </button>
+        ) : undefined
+      }
+    >
+      <div className="key-grid" onClick={(e) => e.stopPropagation()}>
+        {keys.map((k) => (
+          <button
+            key={k}
+            className={'btn key-btn' + (semitonesBetween(current, k) === 0 ? ' on' : '')}
+            onClick={() => onPick(k)}
+          >
+            {k}
+          </button>
+        ))}
+      </div>
+    </Modal>
   );
 }
 

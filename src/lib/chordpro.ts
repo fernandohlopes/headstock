@@ -5,6 +5,8 @@
  * {start_of_chorus}/{soc}, {start_of_verse}/{sov}, {start_of_bridge}/{sob},
  * {start_of_tab}/{sot} e os respectivos {end_of_...}. Linhas iniciadas por # são ignoradas.
  */
+import { chordsOnlyLine, isChordLine, mergeChordLine } from './convert';
+import { isChordToken, parseChord } from './chords';
 
 export interface Segment {
   chord?: string;
@@ -84,7 +86,8 @@ export function parseChordPro(source: string): ParsedSong {
     sections.push(current);
   };
 
-  const lines = source.replace(/\r\n?/g, '\n').split('\n');
+  const rawLines = source.replace(/\r\n?/g, '\n').split('\n');
+  const lines = fixPlainChordLines(rawLines);
   for (const raw of lines) {
     const line = raw.replace(/\s+$/, '');
     const d = line.trim().match(DIRECTIVE_RE);
@@ -130,6 +133,66 @@ export function parseChordPro(source: string): ParsedSong {
     .map((s) => ({ ...s, lines: trimEmpty(s.lines) }))
     .filter((s) => s.lines.length > 0 || s.label);
   return { meta, sections: cleaned };
+}
+
+const isTabStart = (l: string) => /^\{\s*(start_of_tab|sot)\b/i.test(l.trim());
+const isTabEnd = (l: string) => /^\{\s*(end_of_tab|eot)\b/i.test(l.trim());
+const isPlainText = (l: string) =>
+  !!l.trim() && !l.includes('[') && !l.trim().startsWith('{') && !l.trim().startsWith('#');
+
+/**
+ * Linhas de acordes que ficaram como texto (ex.: cifra colada sem converter) viram
+ * acordes de verdade, para transpor junto com o resto:
+ *   "G      D"  + "Letra aqui"  ->  "[G]Letra a[D]qui"
+ */
+export function fixPlainChordLines(lines: string[]): string[] {
+  const out: string[] = [];
+  let inTab = false;
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (inTab) {
+      if (isTabEnd(line)) inTab = false;
+      out.push(line);
+      continue;
+    }
+    if (isTabStart(line)) {
+      inTab = true;
+      out.push(line);
+      continue;
+    }
+    // "[Intro] C7M  G7(4)" ou "[Refrão]": rótulo de seção (não é acorde)
+    const label = line.match(/^\s*\[([^\]]+)\]\s*(.*)$/);
+    if (label && !isChordToken(label[1]) && (!label[2].trim() || isChordLine(label[2]))) {
+      out.push(`{c: ${label[1].trim()}}`);
+      if (label[2].trim()) out.push(chordsOnlyLine(label[2]));
+      continue;
+    }
+    const expanded = line.replace(/\t/g, '    ');
+    if (isPlainText(line) && isChordLine(expanded)) {
+      const next = lines[i + 1];
+      if (next !== undefined && isPlainText(next) && !isChordLine(next)) {
+        out.push(mergeChordLine(expanded, next));
+        i++;
+      } else {
+        out.push(chordsOnlyLine(expanded));
+      }
+      continue;
+    }
+    out.push(line);
+  }
+  return out;
+}
+
+/** Tom provável pela primeira nota da cifra (quando a música não tem tom cadastrado). */
+export function guessKey(source: string): string | undefined {
+  const fixed = fixPlainChordLines(source.replace(/\r\n?/g, '\n').split('\n')).join('\n');
+  const re = /\[([^\]]+)\]/g;
+  let m: RegExpExecArray | null;
+  let p: ReturnType<typeof parseChord> = null;
+  while (!p && (m = re.exec(fixed))) p = parseChord(m[1].replace(/[()]/g, ' ').trim().split(/\s+/)[0]);
+  if (!p) return undefined;
+  const minor = /^(m(?!aj|M)|min|-)/.test(p.quality);
+  return p.root + (minor ? 'm' : '');
 }
 
 function trimEmpty(lines: Line[]): Line[] {

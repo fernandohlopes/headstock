@@ -1,6 +1,8 @@
 import { memo, useMemo, type ReactNode } from 'react';
-import { parseChordPro, type Line, type Section, type Segment } from '../lib/chordpro';
-import { chordMapper, computeTranspose, type TransposeInfo } from '../lib/chords';
+import { chordsUsed, guessKey, parseChordPro, type Line, type Section, type Segment } from '../lib/chordpro';
+import { lookupChord } from '../lib/chordShapes';
+import { ChordDiagram } from './ChordDiagram';
+import { chordMapper, computeTranspose, simplifyChordText, type TransposeInfo } from '../lib/chords';
 import { useLibrary } from '../store/library';
 import type { SetItem, Song } from '../types';
 import { TransposeControls } from './PlayTools';
@@ -180,9 +182,13 @@ export function useSongTranspose(song: Song): TransposeInfo & { extra: number; m
   const { songPrefs, prefs } = useLibrary();
   const extra = songPrefs.get(song.id)?.transpose ?? 0;
   return useMemo(() => {
-    const info = computeTranspose(song, extra, prefs.accidentals);
-    return { ...info, extra, mapChord: chordMapper(info, prefs.accidentals) };
-  }, [song, extra, prefs.accidentals]);
+    // sem tom cadastrado, usa o primeiro acorde da cifra como referência
+    const keyed = song.originalKey || song.bandKey ? song : { ...song, originalKey: guessKey(song.chordpro) };
+    const info = computeTranspose(keyed, extra, prefs.accidentals);
+    const base = chordMapper(info, prefs.accidentals);
+    const mapChord = prefs.simplifyChords ? (c: string) => simplifyChordText(base(c)) : base;
+    return { ...info, extra, mapChord };
+  }, [song, extra, prefs.accidentals, prefs.simplifyChords]);
 }
 
 export function SongHeader({ song, displayKey }: { song: Song; displayKey?: string }) {
@@ -227,11 +233,13 @@ export function SongSheet({
       {controls ? (
         <div className="row wrap" style={{ marginBottom: 12 }}>
           <TransposeControls song={song} displayKey={t.displayKey} extra={t.extra} />
+          <SheetOptions />
           <SongHeader song={song} />
         </div>
       ) : (
         <SongHeader song={song} displayKey={t.displayKey} />
       )}
+      {controls && !empty && <ChordStrip source={song.chordpro} mapChord={t.mapChord} onChordClick={onChordClick} />}
       {song.notes && <p className="song-notes">{song.notes}</p>}
       {empty ? (
         <p className="faint cp-missing">Letra e cifra ainda não cadastradas.</p>
@@ -281,6 +289,70 @@ export function TransitionNote({ text }: { text: string }) {
     <div className="transition-note" role="note">
       <span className="transition-label">Transição</span>
       {text}
+    </div>
+  );
+}
+
+/* ---------------- Opções da cifra (simplificar / desenhos) ---------------- */
+
+function SheetOptions() {
+  const { prefs, setPrefs } = useLibrary();
+  return (
+    <div className="sheet-options" onClick={(e) => e.stopPropagation()}>
+      <button
+        className={'chip' + (prefs.simplifyChords ? ' on' : '')}
+        aria-pressed={prefs.simplifyChords}
+        onClick={() => setPrefs({ simplifyChords: !prefs.simplifyChords })}
+      >
+        Simplificar
+      </button>
+      <button
+        className={'chip' + (prefs.showChordDiagrams ? ' on' : '')}
+        aria-pressed={prefs.showChordDiagrams}
+        onClick={() => setPrefs({ showChordDiagrams: !prefs.showChordDiagrams })}
+      >
+        Acordes
+      </button>
+    </div>
+  );
+}
+
+/** Faixa com o desenho de cada acorde usado na música (já no tom exibido). */
+function ChordStrip({
+  source,
+  mapChord,
+  onChordClick,
+}: {
+  source: string;
+  mapChord: (c: string) => string;
+  onChordClick?: ChordClick;
+}) {
+  const { prefs } = useLibrary();
+  const chords = useMemo(() => {
+    const seen = new Set<string>();
+    for (const raw of chordsUsed(parseChordPro(source)))
+      for (let tok of mapChord(raw).split(/\s+/)) {
+        // tira parênteses externos: "(G7(4)" -> "G7(4)"
+        const open = (tok.match(/\(/g) ?? []).length;
+        const close = (tok.match(/\)/g) ?? []).length;
+        if (tok.startsWith('(') && open > close) tok = tok.slice(1);
+        if (tok.endsWith(')') && close > open) tok = tok.slice(0, -1);
+        if (tok && lookupChord(tok).voicings.length) seen.add(tok);
+      }
+    return [...seen];
+  }, [source, mapChord]);
+  if (!prefs.showChordDiagrams || !chords.length) return null;
+  return (
+    <div className="chord-strip" onClick={(e) => e.stopPropagation()}>
+      {chords.map((c) => {
+        const v = lookupChord(c).voicings[0];
+        return (
+          <button key={c} className="chord-card" onClick={() => onChordClick?.(c)} aria-label={`Ver acorde ${c}`}>
+            <b>{c}</b>
+            <ChordDiagram voicing={v} size={86} />
+          </button>
+        );
+      })}
     </div>
   );
 }

@@ -30,8 +30,8 @@ export function QuickCifraCard({ song }: { song: Song }) {
   const toast = useToast();
   const [modal, setModal] = useState<string | null>(null);
 
-  async function apply(chordpro: string, key?: string) {
-    await lib.saveSong({ ...song, chordpro, originalKey: song.originalKey || key });
+  async function apply(chordpro: string, key?: string, capo?: number) {
+    await lib.saveSong({ ...song, chordpro, originalKey: song.originalKey || key, capo: song.capo ?? capo });
     setModal(null);
     toast(key && !song.originalKey ? `Cifra salva · tom ${key}` : 'Cifra salva');
   }
@@ -40,7 +40,7 @@ export function QuickCifraCard({ song }: { song: Song }) {
     const text = await readClipboard();
     if (text.trim() && looksLikeChordsOverLyrics(text)) {
       const r = convertChordsOverLyrics(text);
-      await apply(r.chordpro, r.key);
+      await apply(r.chordpro, r.key, r.capo);
     } else {
       // Sem permissão ou formato não reconhecido: abre a janela para colar/conferir.
       setModal(text);

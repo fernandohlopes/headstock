@@ -66,12 +66,13 @@ export function SongEditorPage({ id }: { id?: string }) {
     lastPush.current = 0;
   }
 
-  function insertText(text: string, start: number, end: number, key?: string) {
+  function insertText(text: string, start: number, end: number, key?: string, capo?: number) {
     const cur = draft.chordpro;
     const replaceAll = isEmptyChordPro(cur);
     const next = replaceAll ? text : cur.slice(0, start) + text + cur.slice(end);
     setChordpro(next, true);
     if (key && !draft.originalKey) set('originalKey', key);
+    if (capo && draft.capo == null) set('capo', capo);
   }
 
   function onPaste(e: React.ClipboardEvent<HTMLTextAreaElement>) {
@@ -85,7 +86,7 @@ export function SongEditorPage({ id }: { id?: string }) {
   /** Converte e insere direto; "Desfazer" devolve o texto anterior. */
   function quickInsert(text: string, start: number, end: number) {
     const r = convertChordsOverLyrics(text);
-    insertText(r.chordpro, start, end, r.key);
+    insertText(r.chordpro, start, end, r.key, r.capo);
     toast(r.key && !draft.originalKey ? `Cifra convertida · tom ${r.key}` : 'Cifra convertida');
   }
 

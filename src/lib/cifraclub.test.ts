@@ -1,0 +1,61 @@
+import { describe, expect, it } from 'vitest';
+import { fixPlainChordLines, guessKey, parseChordPro } from './chordpro';
+import { convertChordsOverLyrics } from './convert';
+import { simplifyChord, simplifyChordText, transposeChordText } from './chords';
+
+describe('acordes salvos como texto', () => {
+  it('linha de acordes + letra viram acordes de verdade', () => {
+    expect(fixPlainChordLines(['G' + ' '.repeat(8) + 'D', 'Letra de teste'])).toEqual(['[G]Letra de [D]teste']);
+  });
+  it('linha só de acordes vira acordes', () => {
+    expect(fixPlainChordLines(['C7M  G7(4)  A7(9)'])).toEqual(['[C7M] [G7(4)] [A7(9)]']);
+  });
+  it('rótulo com acordes vira comentário + acordes', () => {
+    expect(fixPlainChordLines(['[Intro] C7M  G7(4)', '[Refrão]'])).toEqual(['{c: Intro}', '[C7M] [G7(4)]', '{c: Refrão}']);
+  });
+  it('tom provável ignora rótulos', () => {
+    expect(guessKey('[Intro] Em  C\nG   D\nLetra')).toBe('Em');
+  });
+  it('não mexe em ChordPro, diretivas e tablatura', () => {
+    const src = ['[G]Já ok', '{c: Intro}', '{start_of_tab}', 'A  D', '{end_of_tab}'];
+    expect(fixPlainChordLines(src)).toEqual(src);
+  });
+  it('acordes de texto aparecem no parser (e portanto transpõem)', () => {
+    const p = parseChordPro('Am      F\nUma linha qualquer');
+    const line = p.sections[0].lines[0];
+    expect(line.kind === 'lyrics' && line.segments.map((s) => s.chord).filter(Boolean)).toEqual(['Am', 'F']);
+  });
+});
+
+describe('conversão estilo Cifra Club', () => {
+  it('usa o tom da forma quando há capotraste', () => {
+    const r = convertChordsOverLyrics('Tom: E (forma dos acordes no tom de D)\nCapotraste na 2ª casa\n\nD     G\nLetra de teste');
+    expect(r.key).toBe('D');
+    expect(r.capo).toBe(2);
+    expect(r.chordpro).not.toMatch(/Capotraste/);
+  });
+  it('ignora "Parte 1 de 2"', () => {
+    const r = convertChordsOverLyrics('G    D\nLetra\n\nParte 1 de 2\n\nC   G\nOutra');
+    expect(r.chordpro).not.toMatch(/Parte 1/);
+  });
+});
+
+describe('tom provável e simplificar', () => {
+  it('adivinha o tom pelo primeiro acorde', () => {
+    expect(guessKey('{c: Intro}\n[Am7]la [G]la')).toBe('Am');
+    expect(guessKey('C7M    G\nLetra')).toBe('C');
+    expect(guessKey('sem acordes')).toBeUndefined();
+  });
+  it('simplifica para a tríade', () => {
+    expect(simplifyChord('C7M(9)')).toBe('C');
+    expect(simplifyChord('Am7(11)')).toBe('Am');
+    expect(simplifyChord('D/F#')).toBe('D');
+    expect(simplifyChord('Bm7(b5)')).toBe('Bº');
+    expect(simplifyChordText('(G7(4)  C9)')).toBe('(G  C)');
+  });
+  it('acordes do Cifra Club transpõem', () => {
+    expect(transposeChordText('C7M', 2, 'sharp')).toBe('D7M');
+    expect(transposeChordText('Bm7(b5)', 2, 'sharp')).toBe('C#m7(b5)');
+    expect(transposeChordText('D7/F#', 2, 'sharp')).toBe('E7/G#');
+  });
+});

@@ -90,6 +90,32 @@ export function chordMapper(info: TransposeInfo, pref: 'auto' | Accidental): (c:
   return (c) => transposeChordText(c, info.semis, info.acc);
 }
 
+/**
+ * Cifra simplificada (como no "simplificar" dos sites): só a tríade.
+ * "C7M(9)" -> "C", "Am7(11)" -> "Am", "D/F#" -> "D", "Bm7(b5)" -> "Bº".
+ */
+export function simplifyChord(chord: string): string {
+  const p = parseChord(chord);
+  if (!p) return chord;
+  const q = p.quality;
+  if (/^(dim|º|°|o)|m7\(?b5|ø/.test(q)) return p.root + 'º';
+  if (/^(m(?!aj|M)|min|-)/.test(q)) return p.root + 'm';
+  return p.root;
+}
+
+/** Aplica simplifyChord em cada acorde do conteúdo de um colchete. */
+export function simplifyChordText(text: string): string {
+  return text.replace(/\S+/g, (tok) => {
+    let pre = '';
+    let post = '';
+    let core = tok;
+    const count = (c: string) => core.split(c).length - 1;
+    if (core.startsWith('(') && count('(') > count(')')) [pre, core] = ['(', core.slice(1)];
+    if (core.endsWith(')') && count(')') > count('(')) [post, core] = [')', core.slice(0, -1)];
+    return parseChord(core) ? pre + simplifyChord(core) + post : tok;
+  });
+}
+
 /* ---------- Tons ---------- */
 
 const FLAT_MAJOR = new Set([5, 10, 3, 8, 1]); // F Bb Eb Ab Db

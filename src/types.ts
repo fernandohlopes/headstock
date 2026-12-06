@@ -64,6 +64,8 @@ export interface Prefs {
   beatsPerBar: number; // metrônomo visual
   showChordsInStage: boolean;
   theme: ThemePref; // claro, escuro ou seguir o aparelho
+  simplifyChords: boolean; // mostrar só a tríade (C7M(9) -> C)
+  showChordDiagrams: boolean; // desenhos dos acordes no topo da música
 }
 
 export type ThemePref = 'claro' | 'escuro' | 'auto';
@@ -75,6 +77,8 @@ export const DEFAULT_PREFS: Prefs = {
   beatsPerBar: 4,
   showChordsInStage: true,
   theme: 'claro',
+  simplifyChords: false,
+  showChordDiagrams: true,
 };
 
 /** Ajustes por música que ficam só neste aparelho. */
