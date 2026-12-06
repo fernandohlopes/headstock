@@ -5,12 +5,15 @@ import { flattenSetlist, itemsDuration, setlistDuration } from '../lib/library';
 import { formatDateTime, formatTotal } from '../lib/util';
 import { navigate } from '../lib/router';
 import { STATUS_LABEL, type SongStatus } from '../types';
+import { syncNow, useAutoSyncStatus } from '../components/AutoSync';
 
 const STATUSES: SongStatus[] = ['pronta', 'ensaiando', 'a_definir'];
 
 export function HomePage() {
   const { setlists, songsById, meta, setPrefs } = useLibrary();
   const active = useActiveSetlist();
+  const auto = useAutoSyncStatus();
+  const autoOn = !!meta.auto && auto.status !== 'off';
 
   const info = useMemo(() => {
     if (!active) return null;
@@ -136,7 +139,17 @@ export function HomePage() {
           <section className="card">
             <div className="row" style={{ marginBottom: 8 }}>
               <h2 style={{ margin: 0, flex: 1 }}>Sincronização</h2>
-              {meta.localDirty ? (
+              {autoOn ? (
+                <span className={'sync-pill' + (auto.status === 'idle' ? '' : ' warn')}>
+                  {auto.status === 'syncing'
+                    ? 'Sincronizando…'
+                    : auto.status === 'idle'
+                      ? 'Automática · em dia'
+                      : auto.status === 'offline'
+                        ? 'Sem internet'
+                        : 'Toque em sincronizar'}
+                </span>
+              ) : meta.localDirty ? (
                 <span className="sync-pill warn">Alterações não enviadas</span>
               ) : meta.lastSyncAt ? (
                 <span className="sync-pill">
@@ -147,7 +160,11 @@ export function HomePage() {
             <p className="small muted" style={{ margin: '0 0 12px' }}>
               Última: <b style={{ color: 'var(--text)' }}>{formatDateTime(meta.lastSyncAt)}</b>
             </p>
-            <button className="btn" style={{ width: '100%' }} onClick={() => navigate('/config?secao=sync')}>
+            <button
+              className="btn"
+              style={{ width: '100%' }}
+              onClick={() => (autoOn ? syncNow(true) : navigate('/config?secao=sync'))}
+            >
               <Icon name="sync" /> Sincronizar
             </button>
           </section>

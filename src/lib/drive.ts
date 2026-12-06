@@ -42,12 +42,34 @@ export function loadGis(): Promise<void> {
 }
 
 const tokens = new Map<string, { token: string; expires: number }>();
+const TOKEN_KEY = (scope: string) => 'headstock-gtoken:' + scope;
+
+/** Token ainda válido para o escopo, sem abrir janela (guardado entre aberturas do app). */
+export function getCachedToken(scope: string): string | null {
+  let t = tokens.get(scope);
+  if (!t) {
+    try {
+      const raw = localStorage.getItem(TOKEN_KEY(scope));
+      if (raw) t = JSON.parse(raw);
+      if (t) tokens.set(scope, t);
+    } catch {
+      /* ignora */
+    }
+  }
+  return t && t.expires > Date.now() + 60_000 ? t.token : null;
+}
+
+function clearTokens() {
+  for (const scope of tokens.keys()) localStorage.removeItem(TOKEN_KEY(scope));
+  for (const s of [SCOPE_FILE, SCOPE_READ]) localStorage.removeItem(TOKEN_KEY(s));
+  tokens.clear();
+}
 
 /** Obtém um token de acesso para o escopo (abre a janela de login/consentimento se preciso). */
 export async function getToken(scope: string): Promise<string> {
   if (!CLIENT_ID) throw new Error('Google Drive não configurado neste app (falta o Client ID).');
-  const cached = tokens.get(scope);
-  if (cached && cached.expires > Date.now() + 60_000) return cached.token;
+  const cached = getCachedToken(scope);
+  if (cached) return cached;
   await loadGis();
   return new Promise((resolve, reject) => {
     const client = window.google!.accounts.oauth2.initTokenClient({
@@ -58,7 +80,13 @@ export async function getToken(scope: string): Promise<string> {
           reject(new Error(resp.error_description || resp.error || 'Login cancelado.'));
           return;
         }
-        tokens.set(scope, { token: resp.access_token, expires: Date.now() + Number(resp.expires_in ?? 3600) * 1000 });
+        const t = { token: resp.access_token, expires: Date.now() + Number(resp.expires_in ?? 3600) * 1000 };
+        tokens.set(scope, t);
+        try {
+          localStorage.setItem(TOKEN_KEY(scope), JSON.stringify(t));
+        } catch {
+          /* modo privado */
+        }
         resolve(resp.access_token);
       },
       error_callback: (err) => {
@@ -71,7 +99,7 @@ export async function getToken(scope: string): Promise<string> {
 
 export function signOut() {
   for (const { token } of tokens.values()) window.google?.accounts.oauth2.revoke(token, () => {});
-  tokens.clear();
+  clearTokens();
 }
 
 /* ---------------- Chamadas REST ---------------- */
@@ -82,7 +110,7 @@ async function api<T>(url: string, token: string, init: RequestInit = {}): Promi
     headers: { Authorization: `Bearer ${token}`, ...(init.headers ?? {}) },
   });
   if (res.status === 401) {
-    tokens.clear();
+    clearTokens();
     throw new Error('Sessão do Google expirou. Tente de novo.');
   }
   if (!res.ok) {

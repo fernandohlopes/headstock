@@ -6,13 +6,14 @@ import {
   type Song,
 } from '../types';
 
-export function toLibraryFile(songs: Song[], setlists: Setlist[]): LibraryFile {
+export function toLibraryFile(songs: Song[], setlists: Setlist[], deleted?: Record<string, string>): LibraryFile {
   return {
     app: 'headstock',
     version: SCHEMA_VERSION,
     exportedAt: new Date().toISOString(),
     songs,
     setlists,
+    ...(deleted && Object.keys(deleted).length ? { deleted } : {}),
   };
 }
 
@@ -49,6 +50,7 @@ export function parseLibraryFile(raw: unknown): LibraryFile {
     exportedAt: f.exportedAt ?? new Date(0).toISOString(),
     songs,
     setlists,
+    ...(f.deleted && typeof f.deleted === 'object' ? { deleted: f.deleted } : {}),
   };
 }
 

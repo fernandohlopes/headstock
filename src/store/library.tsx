@@ -100,6 +100,15 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  /** Lembra a exclusão para a sincronização não trazer o item de volta. */
+  const addTombstone = useCallback(async (id: string) => {
+    setMeta((m) => {
+      const merged = { ...m, deleted: { ...(m.deleted ?? {}), [id]: nowISO() } };
+      db.setKV(db.KV_META, merged);
+      return merged;
+    });
+  }, []);
+
   const actions: LibraryActions = useMemo(
     () => ({
       async saveSong(song) {
@@ -121,6 +130,7 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
         const updated = current.map((sl) => ({ ...removeSongFromSetlist(sl, id), updatedAt: nowISO() }));
         for (const sl of updated) await db.putSetlist(sl);
         setSetlists(updated);
+        await addTombstone(id);
         await markDirty();
       },
       async setSongScrollSpeed(id, speed) {
@@ -171,6 +181,7 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
       async deleteSetlist(id) {
         await db.deleteSetlistRow(id);
         setSetlists((all) => all.filter((s) => s.id !== id));
+        await addTombstone(id);
         await markDirty();
       },
       async setPrefs(p) {
@@ -202,6 +213,7 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
           lastSyncKind: kind,
           syncedExportedAt: file.exportedAt,
           localDirty: false,
+          deleted: file.deleted ?? {},
         };
         await db.setKV(db.KV_META, n);
         setMeta(n);
@@ -218,7 +230,7 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
         await load();
       },
     }),
-    [markDirty, load],
+    [markDirty, addTombstone, load],
   );
 
   const value: Ctx = { ready, songs, songsById, setlists, prefs, meta, songPrefs, ...actions };

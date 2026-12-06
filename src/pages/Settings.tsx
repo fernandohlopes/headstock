@@ -18,6 +18,7 @@ import {
   type DriveFileInfo,
 } from '../lib/drive';
 import { decideDownload, remoteHasUnseenVersion } from '../lib/sync';
+import { syncNow, useAutoSyncStatus, type AutoSyncStatus } from '../components/AutoSync';
 import { formatDateTime } from '../lib/util';
 import type { AccidentalPref, LibraryFile } from '../types';
 
@@ -48,7 +49,7 @@ export function SettingsPage({ section }: { section?: string | null }) {
   const choose = (title: string, message: React.ReactNode, choices: Choice[]) =>
     new Promise<string | null>((resolve) => setAsk({ title, message, choices, resolve }));
 
-  const localFile = () => toLibraryFile(lib.songs, lib.setlists);
+  const localFile = () => toLibraryFile(lib.songs, lib.setlists, lib.meta.deleted);
 
   async function backupLocal() {
     await exportLibraryFile(localFile(), { name: libraryFileName('headstock-backup') });
@@ -273,9 +274,13 @@ export function SettingsPage({ section }: { section?: string | null }) {
           </p>
           {lib.meta.localDirty && <div className="notice">Há alterações neste aparelho que ainda não foram enviadas.</div>}
 
+          {driveConfigured && <AutoSyncPanel />}
+
           {driveConfigured ? (
-            <>
-              <button className="btn primary" disabled={!!busy} onClick={downloadFromDrive}>
+            <details className="manual-sync">
+              <summary>Opções manuais</summary>
+              <div className="stack" style={{ marginTop: 12 }}>
+              <button className="btn" disabled={!!busy} onClick={downloadFromDrive}>
                 <Icon name="download" /> {busy === 'download' ? 'Baixando…' : 'Atualizar do Google Drive'}
               </button>
               <p className="small faint" style={{ margin: 0 }}>
@@ -291,7 +296,8 @@ export function SettingsPage({ section }: { section?: string | null }) {
               <button className="btn ghost sm" onClick={() => (signOut(), toast('Desconectado do Google.'))}>
                 Sair da conta Google
               </button>
-            </>
+              </div>
+            </details>
           ) : (
             <div className="notice warn">
               O Google Drive não foi configurado nesta versão do app (falta o Client ID). Use exportar/importar arquivo
@@ -356,6 +362,94 @@ export function SettingsPage({ section }: { section?: string | null }) {
           <div>{ask.message}</div>
         </Modal>
       )}
+    </div>
+  );
+}
+
+/* ---------------- Sincronização automática ---------------- */
+
+const STATUS_TEXT: Record<AutoSyncStatus, string> = {
+  off: '',
+  idle: 'Em dia',
+  syncing: 'Sincronizando…',
+  'needs-login': 'O Google pediu para reconectar. Toque em “Sincronizar agora”.',
+  offline: 'Sem internet. Sincroniza sozinho quando a conexão voltar.',
+  'no-file':
+    'Ainda não há repertório no Drive. Quem cuida do repertório precisa ligar a sincronização como “Eu cuido do repertório” e compartilhar a pasta Headstock com você.',
+  error: 'Não foi possível sincronizar.',
+};
+
+function AutoSyncPanel() {
+  const lib = useLibrary();
+  const toast = useToast();
+  const st = useAutoSyncStatus();
+  const role = lib.meta.auto;
+
+  async function enable(r: 'editor' | 'reader') {
+    try {
+      // abre o login do Google ainda dentro do toque
+      await getToken(r === 'editor' ? SCOPE_FILE : SCOPE_READ);
+    } catch (e) {
+      toast((e as Error).message, true);
+      return;
+    }
+    await lib.updateMeta({ auto: r, remoteModifiedAt: undefined });
+    toast('Sincronização automática ligada');
+  }
+
+  if (!role) {
+    return (
+      <div className="auto-sync off stack">
+        <b>Sincronização automática</b>
+        <p className="small muted" style={{ margin: 0 }}>
+          Ligue uma vez e o app envia e recebe as mudanças sozinho, sempre que estiver aberto com internet.
+        </p>
+        <button className="btn primary" onClick={() => enable('editor')}>
+          <Icon name="sync" /> Ligar: eu cuido do repertório
+        </button>
+        <p className="small faint" style={{ margin: 0 }}>
+          Para quem cadastra músicas e cifras. Use a mesma conta Google em todos os seus aparelhos.
+        </p>
+        <button className="btn" onClick={() => enable('reader')}>
+          <Icon name="download" /> Ligar: só recebo as atualizações
+        </button>
+        <p className="small faint" style={{ margin: 0 }}>
+          Para os músicos: recebe o repertório da pasta Headstock compartilhada com você.
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="auto-sync on stack">
+      <div className="row" style={{ gap: 8 }}>
+        <span className={'sync-pill' + (st.status === 'idle' ? '' : ' warn')}>
+          <Icon name={st.status === 'idle' ? 'check' : 'sync'} size={14} /> Automática ligada
+        </span>
+        <span className="small muted">{role === 'editor' ? 'envia e recebe' : 'só recebe'}</span>
+      </div>
+      <p className="small" style={{ margin: 0 }}>
+        {STATUS_TEXT[st.status]}
+        {st.status === 'error' && st.error ? ` (${st.error})` : ''}
+        {st.status === 'idle' && lib.meta.lastSyncAt ? ` · última verificação ${formatDateTime(lib.meta.lastSyncAt)}` : ''}
+      </p>
+      {lib.meta.localDirty && role === 'editor' && st.status !== 'syncing' && (
+        <p className="small faint" style={{ margin: 0 }}>Há alterações esperando para enviar.</p>
+      )}
+      <div className="row wrap">
+        <button className="btn primary" disabled={st.status === 'syncing'} onClick={() => syncNow(true)}>
+          <Icon name="sync" /> Sincronizar agora
+        </button>
+        <button
+          className="btn ghost"
+          onClick={async () => {
+            await lib.updateMeta({ auto: undefined });
+            toast('Sincronização automática desligada');
+          }}
+        >
+          Desligar
+        </button>
+      </div>
     </div>
   );
 }

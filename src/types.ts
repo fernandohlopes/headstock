@@ -48,6 +48,7 @@ export interface LibraryFile {
   exportedAt: string;
   songs: Song[];
   setlists: Setlist[];
+  deleted?: Record<string, string>; // ids excluídos -> quando (para a sincronização)
 }
 
 export const SCHEMA_VERSION = 1;
@@ -94,6 +95,10 @@ export interface SyncMeta {
   localDirty: boolean; // há edições locais não enviadas?
   localModifiedAt?: string;
   driveFileId?: string;
+  /** Sincronização automática: 'editor' envia e recebe; 'reader' só recebe. */
+  auto?: 'editor' | 'reader';
+  remoteModifiedAt?: string; // modifiedTime do arquivo no Drive na última sincronização
+  deleted?: Record<string, string>; // exclusões ainda não propagadas (id -> quando)
 }
 
 export const STATUS_LABEL: Record<SongStatus, string> = {

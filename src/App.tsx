@@ -4,6 +4,7 @@ import { ToastProvider, TopBar } from './components/ui';
 import { UpdatePrompt } from './components/UpdatePrompt';
 import { TabBar } from './components/TabBar';
 import { useApplyTheme } from './lib/theme';
+import { AutoSync } from './components/AutoSync';
 import { match, queryParam, usePath } from './lib/router';
 import { HomePage } from './pages/Home';
 import { RepertoirePage } from './pages/Repertoire';
@@ -58,10 +59,19 @@ function Router() {
       break;
     }
   }
-  if (isFocusScreen(path)) return <>{page}</>;
+  const focus = isFocusScreen(path);
+  const sync = <AutoSync path={path} hideBanner={focus} />;
+  if (focus)
+    return (
+      <>
+        {page}
+        {sync}
+      </>
+    );
   return (
     <div className="app-shell">
       <div className="app-main">{page}</div>
+      {sync}
       <TabBar path={path.split('?')[0]} />
     </div>
   );
