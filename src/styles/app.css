@@ -942,7 +942,7 @@ textarea.input {
 .editor-tools .btn {
   font-family: var(--font);
 }
-.chordpro-input {
+textarea.chordpro-input {
   font-family: var(--font-mono);
   font-size: 15px;
   line-height: 1.5;
@@ -972,7 +972,7 @@ textarea.input {
   grid-template-columns: 1fr;
   gap: 12px;
 }
-.convert-grid .chordpro-input {
+.convert-grid textarea.chordpro-input {
   min-height: 30dvh;
 }
 .convert-preview {
@@ -988,7 +988,7 @@ textarea.input {
   .convert-grid {
     grid-template-columns: 1fr 1fr;
   }
-  .convert-grid .chordpro-input,
+  .convert-grid textarea.chordpro-input,
   .convert-preview {
     min-height: 55dvh;
     max-height: 55dvh;
