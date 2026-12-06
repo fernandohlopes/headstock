@@ -3,6 +3,7 @@ import { parseChordPro, type Line, type Section, type Segment } from '../lib/cho
 import { chordMapper, computeTranspose, type TransposeInfo } from '../lib/chords';
 import { useLibrary } from '../store/library';
 import type { SetItem, Song } from '../types';
+import { TransposeControls } from './PlayTools';
 
 type ChordClick = (chord: string) => void;
 
@@ -192,7 +193,7 @@ export function SongHeader({ song, displayKey }: { song: Song; displayKey?: stri
   if (song.singer) parts.push(<span key="s">Voz <b>{song.singer}</b></span>);
   if (song.tuning && song.tuning !== 'Padrão') parts.push(<span key="t">Afinação <b>{song.tuning}</b></span>);
   if (!parts.length) return null;
-  return <div className="song-meta">{parts}</div>;
+  return <div className="song-meta" style={{ margin: displayKey ? undefined : 0 }}>{parts}</div>;
 }
 
 export function SongSheet({
@@ -200,6 +201,7 @@ export function SongSheet({
   onChordClick,
   showChords = true,
   showTitle = false,
+  controls = false,
   index,
   total,
 }: {
@@ -207,6 +209,7 @@ export function SongSheet({
   onChordClick?: ChordClick;
   showChords?: boolean;
   showTitle?: boolean;
+  controls?: boolean;
   index?: number;
   total?: number;
 }) {
@@ -221,7 +224,14 @@ export function SongSheet({
           {song.artist && <span className="muted">{song.artist}</span>}
         </div>
       )}
-      <SongHeader song={song} displayKey={t.displayKey} />
+      {controls ? (
+        <div className="row wrap" style={{ marginBottom: 12 }}>
+          <TransposeControls song={song} displayKey={t.displayKey} extra={t.extra} />
+          <SongHeader song={song} />
+        </div>
+      ) : (
+        <SongHeader song={song} displayKey={t.displayKey} />
+      )}
       {song.notes && <p className="song-notes">{song.notes}</p>}
       {empty ? (
         <p className="faint cp-missing">Letra e cifra ainda não cadastradas.</p>
@@ -238,11 +248,13 @@ export function ItemSheet({
   songsById,
   onChordClick,
   showChords = true,
+  controls = false,
 }: {
   item: SetItem;
   songsById: Map<string, Song>;
   onChordClick?: ChordClick;
   showChords?: boolean;
+  controls?: boolean;
 }) {
   const songs = item.songIds.map((id) => songsById.get(id)).filter((s): s is Song => !!s);
   return (
@@ -257,6 +269,7 @@ export function ItemSheet({
           total={songs.length}
           onChordClick={onChordClick}
           showChords={showChords}
+          controls={controls}
         />
       ))}
     </div>

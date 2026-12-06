@@ -994,3 +994,128 @@ textarea.input {
     max-height: 55dvh;
   }
 }
+
+/* ---------- Ferramentas de execução ---------- */
+.with-playbar {
+  padding-bottom: calc(var(--safe-bottom) + 150px);
+}
+.playbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  align-items: center;
+  padding: 8px 8px calc(var(--safe-bottom) + 8px);
+  background: color-mix(in srgb, var(--bg-elev) 95%, transparent);
+  backdrop-filter: blur(8px);
+  border-top: 1px solid var(--border);
+}
+.transpose {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.transpose-key {
+  min-width: 64px;
+  font-size: 1.05rem;
+  color: var(--accent);
+  gap: 4px;
+}
+.transpose-key small {
+  font-size: 0.7rem;
+  color: var(--text-dim);
+}
+.scroll-ctl {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.scroll-speed {
+  min-width: 26px;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.metro {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 4px;
+}
+.metro-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #333;
+  border: 1px solid #444;
+}
+.metro-dot.down {
+  width: 18px;
+  height: 18px;
+}
+.metro-dot.on {
+  background: var(--beat);
+  border-color: var(--beat);
+  box-shadow: 0 0 12px var(--beat);
+  animation: metro-flash 0.25s ease-out;
+}
+.metro-dot.down.on {
+  background: var(--beat-downbeat);
+  border-color: var(--beat-downbeat);
+  box-shadow: 0 0 18px var(--beat-downbeat);
+}
+@keyframes metro-flash {
+  from {
+    transform: scale(1.5);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+.metro-bpm {
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+.stage-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px;
+  border-bottom: 1px solid #222;
+  background: #0a0a0a;
+}
+.stage-warning {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px 6px 14px;
+  font-size: 0.85rem;
+  background: #2a1d08;
+  color: var(--transition-text);
+}
+.stage-end {
+  margin-top: 2em;
+  padding-top: 1em;
+  border-top: 1px dashed #333;
+  font-size: 0.7em;
+}
+.stage-metro {
+  display: flex;
+  justify-content: center;
+  padding: 6px;
+  border-bottom: 1px solid #222;
+}
+.stage-metro .metro-dot {
+  width: 22px;
+  height: 22px;
+}
+.stage-metro .metro-dot.down {
+  width: 28px;
+  height: 28px;
+}
