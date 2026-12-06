@@ -10,6 +10,7 @@ import { SetlistPage } from './pages/SetlistView';
 import { SongPage } from './pages/SongView';
 import { StagePage } from './pages/Stage';
 import { SongEditorPage } from './pages/SongEditor';
+import { PrintSetlistPage } from './pages/PrintSetlist';
 
 type Route = [pattern: string, render: (p: Record<string, string>, path: string) => ReactNode];
 
@@ -21,6 +22,7 @@ const routes: Route[] = [
   ['/musica/nova', () => <SongEditorPage key="nova" />],
   ['/musica/:id', (p) => <SongPage key={p.id} id={p.id} />],
   ['/musica/:id/editar', (p) => <SongEditorPage key={p.id} id={p.id} />],
+  ['/imprimir/:id', (p) => <PrintSetlistPage id={p.id} />],
   ['/palco/:id/:index', (p) => <StagePage setlistId={p.id} index={Number(p.index) || 0} />],
 ];
 
