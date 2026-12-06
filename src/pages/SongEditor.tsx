@@ -4,7 +4,7 @@ import { Modal, TopBar, useToast } from '../components/ui';
 import { ChordSheet } from '../components/ChordSheet';
 import { TapTempo } from '../components/TapTempo';
 import { useLibrary } from '../store/library';
-import { clearBlocker, goBack, navigate, useNavigationBlocker } from '../lib/router';
+import { clearBlocker, navigate, useNavigationBlocker } from '../lib/router';
 import { useMediaQuery } from '../lib/useMediaQuery';
 import { ALL_KEYS, chordMapper, computeTranspose } from '../lib/chords';
 import { convertChordsOverLyrics, looksLikeChordsOverLyrics } from '../lib/convert';
@@ -333,7 +333,7 @@ export function SongEditorPage({ id }: { id?: string }) {
   return (
     <div className="screen editor-screen">
       <TopBar title={existing ? 'Editar música' : 'Nova música'} sub={draft.title || undefined} back={false}>
-        <button className="btn ghost" onClick={() => goBack(existing ? `/musica/${existing.id}` : '/repertorio')}>
+        <button className="btn ghost" onClick={() => navigate(existing ? `/musica/${existing.id}` : '/repertorio')}>
           Cancelar
         </button>
         <button className="btn primary" onClick={save}>

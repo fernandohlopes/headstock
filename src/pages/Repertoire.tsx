@@ -31,7 +31,7 @@ export function RepertoirePage() {
 
   return (
     <div className="screen">
-      <TopBar title="Repertório" sub={`${songs.length} músicas`} back="/">
+      <TopBar title="Repertório" sub={`${songs.length} músicas`} back={false}>
         <button className="btn primary" onClick={() => navigate('/musica/nova')}>
           <Icon name="plus" /> Nova
         </button>
@@ -69,6 +69,7 @@ export function RepertoirePage() {
                   </div>
                 </span>
                 <span className="meta">{formatDuration(s.durationSec)}</span>
+                <span className="chev" aria-hidden>›</span>
               </button>
             </li>
           ))}

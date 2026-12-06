@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { Icon, type IconName } from './Icon';
-import { goBack } from '../lib/router';
+import { navigate } from '../lib/router';
 import { STATUS_LABEL, type SongStatus } from '../types';
 
 export function TopBar({
@@ -17,7 +17,7 @@ export function TopBar({
   return (
     <header className="topbar">
       {back !== false && (
-        <button className="btn ghost icon" aria-label="Voltar" onClick={() => goBack(back || '/')}>
+        <button className="btn ghost icon" aria-label="Voltar" onClick={() => navigate(back || '/')}>
           <Icon name="back" />
         </button>
       )}

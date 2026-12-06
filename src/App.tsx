@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { LibraryProvider, useLibrary } from './store/library';
 import { ToastProvider, TopBar } from './components/ui';
 import { UpdatePrompt } from './components/UpdatePrompt';
+import { TabBar } from './components/TabBar';
 import { match, queryParam, usePath } from './lib/router';
 import { HomePage } from './pages/Home';
 import { RepertoirePage } from './pages/Repertoire';
@@ -28,18 +29,38 @@ const routes: Route[] = [
   ['/palco/:id/:index', (p) => <StagePage setlistId={p.id} index={Number(p.index) || 0} />],
 ];
 
+/** Telas em modo "foco" (sem a barra de navegação). */
+function isFocusScreen(path: string) {
+  return (
+    path.startsWith('/palco') ||
+    path.startsWith('/imprimir') ||
+    path.startsWith('/musica/nova') ||
+    /^\/musica\/[^/]+\/editar/.test(path)
+  );
+}
+
 function Router() {
   const path = usePath();
   const { ready } = useLibrary();
   if (!ready) return <div className="loading">Carregando repertório…</div>;
-  for (const [pattern, render] of routes) {
-    const params = match(pattern, path);
-    if (params) return <>{render(params, path)}</>;
-  }
-  return (
+  let page: ReactNode = (
     <div className="screen">
       <TopBar title="Página não encontrada" back="/" />
       <p className="muted">Esse endereço não existe.</p>
+    </div>
+  );
+  for (const [pattern, render] of routes) {
+    const params = match(pattern, path);
+    if (params) {
+      page = render(params, path);
+      break;
+    }
+  }
+  if (isFocusScreen(path)) return <>{page}</>;
+  return (
+    <div className="app-shell">
+      <div className="app-main">{page}</div>
+      <TabBar path={path.split('?')[0]} />
     </div>
   );
 }

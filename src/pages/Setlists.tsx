@@ -19,7 +19,7 @@ export function SetlistsPage() {
 
   return (
     <div className="screen">
-      <TopBar title="Setlists" back="/">
+      <TopBar title="Setlists" sub={`${lib.setlists.length} setlist(s)`} back={false}>
         <button className="btn primary" onClick={create}>
           <Icon name="plus" /> Novo
         </button>

@@ -203,7 +203,7 @@ export function SettingsPage({ section }: { section?: string | null }) {
   const p = lib.prefs;
   return (
     <div className="screen">
-      <TopBar title="Configurações" back="/" />
+      <TopBar title="Ajustes" back={false} />
       <div className="stack">
         <section className="card stack">
           <h2>Exibição</h2>
