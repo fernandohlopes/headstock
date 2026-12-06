@@ -63,7 +63,10 @@ export interface Prefs {
   accidentals: AccidentalPref;
   beatsPerBar: number; // metrônomo visual
   showChordsInStage: boolean;
+  theme: ThemePref; // claro, escuro ou seguir o aparelho
 }
+
+export type ThemePref = 'claro' | 'escuro' | 'auto';
 
 export const DEFAULT_PREFS: Prefs = {
   fontSize: 18,
@@ -71,6 +74,7 @@ export const DEFAULT_PREFS: Prefs = {
   accidentals: 'auto',
   beatsPerBar: 4,
   showChordsInStage: true,
+  theme: 'claro',
 };
 
 /** Ajustes por música que ficam só neste aparelho. */

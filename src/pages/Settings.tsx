@@ -208,6 +208,22 @@ export function SettingsPage({ section }: { section?: string | null }) {
         <section className="card stack">
           <h2>Exibição</h2>
           <div className="field">
+            <span className="label">Tema</span>
+            <div className="chips" role="group" aria-label="Tema">
+              {(
+                [
+                  ['claro', 'Claro'],
+                  ['escuro', 'Escuro'],
+                  ['auto', 'Igual ao aparelho'],
+                ] as const
+              ).map(([v, label]) => (
+                <button key={v} className={'chip' + (p.theme === v ? ' on' : '')} onClick={() => lib.setPrefs({ theme: v })}>
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="field">
             <label htmlFor="fs">Tamanho da fonte da cifra: {p.fontSize}px</label>
             <input id="fs" type="range" min={12} max={40} value={p.fontSize} onChange={(e) => lib.setPrefs({ fontSize: Number(e.target.value) })} />
           </div>

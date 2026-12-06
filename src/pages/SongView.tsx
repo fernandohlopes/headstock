@@ -13,6 +13,8 @@ import {
 import { useLibrary } from '../store/library';
 import { ChordDiagramModal } from '../components/ChordDiagram';
 import { navigate } from '../lib/router';
+import { isEmptyChordPro } from '../lib/chordpro';
+import { QuickCifraCard } from '../components/QuickCifra';
 
 export function SongPage({ id }: { id: string }) {
   const lib = useLibrary();
@@ -41,6 +43,7 @@ export function SongPage({ id }: { id: string }) {
       <div className="row" style={{ marginBottom: 8 }}>
         <StatusBadge status={song.status} />
       </div>
+      {isEmptyChordPro(song.chordpro) && <QuickCifraCard song={song} />}
       <div onClick={scroll.tapToggle}>
         <SongSheet song={song} controls onChordClick={setChord} />
       </div>

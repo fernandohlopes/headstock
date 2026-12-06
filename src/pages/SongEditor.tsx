@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { Icon } from '../components/Icon';
-import { Modal, TopBar, useToast } from '../components/ui';
+import { TopBar, useToast } from '../components/ui';
+import { ConvertModal } from '../components/ConvertModal';
 import { ChordSheet } from '../components/ChordSheet';
 import { TapTempo } from '../components/TapTempo';
 import { useLibrary } from '../store/library';
@@ -78,7 +79,14 @@ export function SongEditorPage({ id }: { id?: string }) {
     if (!looksLikeChordsOverLyrics(text)) return;
     e.preventDefault();
     const ta = e.currentTarget;
-    setPaste({ text, start: ta.selectionStart, end: ta.selectionEnd });
+    quickInsert(text, ta.selectionStart, ta.selectionEnd);
+  }
+
+  /** Converte e insere direto; "Desfazer" devolve o texto anterior. */
+  function quickInsert(text: string, start: number, end: number) {
+    const r = convertChordsOverLyrics(text);
+    insertText(r.chordpro, start, end, r.key);
+    toast(r.key && !draft.originalKey ? `Cifra convertida · tom ${r.key}` : 'Cifra convertida');
   }
 
   function snippet(before: string, after = '') {
@@ -289,7 +297,10 @@ export function SongEditorPage({ id }: { id?: string }) {
               /* sem permissão: abre vazio para colar manualmente */
             }
             const ta = textRef.current;
-            setPaste({ text, start: ta?.selectionStart ?? 0, end: ta?.selectionEnd ?? 0 });
+            const start = ta?.selectionStart ?? 0;
+            const end = ta?.selectionEnd ?? 0;
+            if (text.trim() && looksLikeChordsOverLyrics(text)) quickInsert(text, start, end);
+            else setPaste({ text, start, end });
           }}
         >
           <Icon name="download" /> Colar cifra
@@ -390,56 +401,3 @@ export function SongEditorPage({ id }: { id?: string }) {
   );
 }
 
-function ConvertModal({
-  initial,
-  onInsert,
-  onClose,
-}: {
-  initial: string;
-  onInsert: (text: string, key?: string) => void;
-  onClose: () => void;
-}) {
-  const [src, setSrc] = useState(initial);
-  const detected = looksLikeChordsOverLyrics(src);
-  const result = useMemo(() => convertChordsOverLyrics(src), [src]);
-  return (
-    <Modal
-      title="Colar cifra"
-      onClose={onClose}
-      wide
-      footer={
-        <>
-          <button className="btn ghost" onClick={onClose}>
-            Cancelar
-          </button>
-          <button className="btn" onClick={() => onInsert(src)} disabled={!src.trim()}>
-            Inserir sem converter
-          </button>
-          <button className="btn primary" onClick={() => onInsert(result.chordpro, result.key)} disabled={!src.trim()}>
-            <Icon name="check" /> Inserir convertido
-          </button>
-        </>
-      }
-    >
-      <p className="small muted" style={{ margin: 0 }}>
-        Cole abaixo a cifra no formato “acordes em cima da letra” (como no Cifra Club). Confira a prévia antes de
-        inserir.{' '}
-        {src.trim() && (detected ? <b style={{ color: 'var(--ok)' }}>Formato reconhecido.</b> : <b>Nenhuma linha de acordes encontrada.</b>)}
-      </p>
-      <div className="convert-grid">
-        <textarea
-          className="input chordpro-input"
-          placeholder="Cole aqui…"
-          spellCheck={false}
-          autoFocus={!initial}
-          value={src}
-          onChange={(e) => setSrc(e.target.value)}
-        />
-        <div className="convert-preview">
-          <ChordSheet source={result.chordpro} />
-        </div>
-      </div>
-      {result.key && <p className="small muted">Tom detectado: {result.key} (preenche o tom original se estiver vazio)</p>}
-    </Modal>
-  );
-}

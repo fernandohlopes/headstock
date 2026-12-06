@@ -3,6 +3,7 @@ import { LibraryProvider, useLibrary } from './store/library';
 import { ToastProvider, TopBar } from './components/ui';
 import { UpdatePrompt } from './components/UpdatePrompt';
 import { TabBar } from './components/TabBar';
+import { useApplyTheme } from './lib/theme';
 import { match, queryParam, usePath } from './lib/router';
 import { HomePage } from './pages/Home';
 import { RepertoirePage } from './pages/Repertoire';
@@ -41,7 +42,8 @@ function isFocusScreen(path: string) {
 
 function Router() {
   const path = usePath();
-  const { ready } = useLibrary();
+  const { ready, prefs } = useLibrary();
+  useApplyTheme(prefs.theme);
   if (!ready) return <div className="loading">Carregando repertório…</div>;
   let page: ReactNode = (
     <div className="screen">

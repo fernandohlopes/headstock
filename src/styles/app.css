@@ -1427,3 +1427,37 @@ textarea.chordpro-input {
 @media (min-width: 900px) {
   .app-shell .topbar .logo img { display: none; }
 }
+
+/* Cifra rápida (música sem cifra) */
+.quick-cifra { margin-bottom: 16px; border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+.quick-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.quick-steps li { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.quick-steps .btn { min-width: 210px; justify-content: center; }
+
+/* ---------- Ajustes do tema claro ---------- */
+html[data-theme='light'] .stage {
+  background: var(--bg);
+  color: var(--text);
+  --text: #000;
+  --text-dim: #4a463f;
+  --comment: #5a554c;
+}
+html[data-theme='light'] .stage-top,
+html[data-theme='light'] .stage-toolbar,
+html[data-theme='light'] .stage-metro { border-bottom-color: var(--border); }
+html[data-theme='light'] .stage-toolbar { background: var(--bg-elev); }
+html[data-theme='light'] .stage-nav { border-top-color: var(--border); background: var(--bg); }
+html[data-theme='light'] .stage-warning { background: var(--transition-bg); }
+html[data-theme='light'] .stage-end { border-top-color: var(--border); }
+html[data-theme='light'] .metro-dot { background: #e4e2dc; border-color: #cfccc4; }
+html[data-theme='light'] .card { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 6px 18px rgba(0, 0, 0, 0.06); background: var(--bg); }
+html[data-theme='light'] .home-hero {
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgba(240, 173, 0, 0.22), transparent 60%),
+    linear-gradient(160deg, #fffaf0, #ffffff);
+}
+html[data-theme='light'] .home-stats .stat { background: rgba(0, 0, 0, 0.04); }
+html[data-theme='light'] .home-eyebrow,
+html[data-theme='light'] .tab-item.on { color: var(--accent-text); }
+html[data-theme='light'] .modal-backdrop { background: rgba(0, 0, 0, 0.45); }
+.quick-cifra ~ div .cp-missing { display: none; }

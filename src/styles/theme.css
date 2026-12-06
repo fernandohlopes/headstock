@@ -52,3 +52,39 @@
 
   color-scheme: dark;
 }
+
+/* =========================================================
+   TEMA CLARO — fundo branco, letra preta, cifra amarela
+   ========================================================= */
+html[data-theme='light'] {
+  --bg: #ffffff;
+  --bg-elev: #f7f6f3;
+  --bg-elev-2: #eceae5;
+  --border: #dddad3;
+
+  --text: #111111;
+  --text-dim: #545049;
+  --text-faint: #8b867e;
+
+  --accent: #f0ad00;
+  --accent-strong: #e09a00;
+  --accent-contrast: #1a1205;
+  --accent-soft: rgba(240, 173, 0, 0.16);
+  --accent-text: #a36f00;   /* acento usado como texto sobre branco */
+
+  --chord: #c48a00;          /* amarelo-ouro: legível no branco */
+  --chorus-bg: rgba(240, 173, 0, 0.1);
+  --chorus-bar: #f0ad00;
+  --comment: #6b655c;
+  --transition-bg: #fff3d1;
+  --transition-text: #6e4a00;
+
+  --status-ensaiando: #d9a400;
+  --status-a_definir: #9a9aa6;
+  --danger: #d93a36;
+  --ok: #1f9d55;
+  --beat: #f0ad00;
+  --beat-downbeat: #e5372a;
+
+  color-scheme: light;
+}
